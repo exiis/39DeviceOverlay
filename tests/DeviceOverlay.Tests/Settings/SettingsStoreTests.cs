@@ -29,7 +29,7 @@ public sealed class SettingsStoreTests : IDisposable
     public void SaveThenLoad_RoundTripsAllFields()
     {
         var store = new SettingsStore(SettingsPath);
-        var saved = new AppSettings(Left: 120.5, Top: 40, BarOpacity: 0.55, IsPanelExpanded: true, IsLocked: true, SoundVolume: 0.3, OverlayScale: 1.25, IsAnimationEnabled: false);
+        var saved = new AppSettings(Left: 120.5, Top: 40, BarOpacity: 0.55, IsPanelExpanded: true, IsLocked: true, SoundVolume: 0.3, OverlayScale: 1.25, IsAnimationEnabled: false, Theme: AppTheme.Teto);
 
         store.Save(saved);
 
@@ -99,6 +99,34 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(1.0, AppSettings.Default.OverlayScale);
         Assert.InRange(AppSettings.Default.SoundVolume, 0.01, 1.0);
         Assert.True(AppSettings.Default.IsAnimationEnabled);
+    }
+
+    [Fact]
+    public void Save_WritesThemeAsReadableName()
+    {
+        new SettingsStore(SettingsPath).Save(AppSettings.Default with { Theme = AppTheme.Teto });
+
+        Assert.Contains("\"theme\": \"Teto\"", File.ReadAllText(SettingsPath));
+    }
+
+    [Theory]
+    [InlineData("""{"theme": "teto"}""", AppTheme.Teto)]
+    [InlineData("""{"theme": "Miku"}""", AppTheme.Miku)]
+    [InlineData("""{"barOpacity": 0.5}""", AppTheme.Miku)]
+    public void Load_ReadsTheme_CaseInsensitive_DefaultingToMiku(string json, AppTheme expected)
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(SettingsPath, json);
+
+        Assert.Equal(expected, new SettingsStore(SettingsPath).Load().Settings.Theme);
+    }
+
+    [Fact]
+    public void Normalize_FallsBackToMiku_ForUndefinedTheme()
+    {
+        var normalized = (AppSettings.Default with { Theme = (AppTheme)42 }).Normalize();
+
+        Assert.Equal(AppTheme.Miku, normalized.Theme);
     }
 
     [Fact]

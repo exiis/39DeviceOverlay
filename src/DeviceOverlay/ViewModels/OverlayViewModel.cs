@@ -17,6 +17,7 @@ public sealed class OverlayViewModel : ObservableObject
     private double _soundVolume;
     private double _overlayScale;
     private bool _isAnimationEnabled;
+    private AppTheme _theme;
     private bool _isPanelExpanded;
     private bool _isLocked;
     private bool _isAutoStart;
@@ -32,6 +33,7 @@ public sealed class OverlayViewModel : ObservableObject
         _soundVolume = settings.SoundVolume;
         _overlayScale = settings.OverlayScale;
         _isAnimationEnabled = settings.IsAnimationEnabled;
+        _theme = settings.Theme;
         _isPanelExpanded = settings.IsPanelExpanded;
         _isLocked = settings.IsLocked;
         _isAutoStart = isAutoStart;
@@ -39,11 +41,16 @@ public sealed class OverlayViewModel : ObservableObject
         TogglePanelCommand = new RelayCommand(() => IsPanelExpanded = !IsPanelExpanded);
         ToggleSettingsCommand = new RelayCommand(() => IsSettingsOpen = !IsSettingsOpen);
         ToggleLockCommand = new RelayCommand(() => IsLocked = !IsLocked);
+        UseMikuThemeCommand = new RelayCommand(() => Theme = AppTheme.Miku);
+        UseTetoThemeCommand = new RelayCommand(() => Theme = AppTheme.Teto);
         RefreshCommand = new RelayCommand(() => _ = _refresh());
     }
 
     /// <summary>Raised when a persisted preference changes (opacity, volume, size, panel, lock).</summary>
     public event Action? PreferencesChanged;
+
+    /// <summary>Raised after <see cref="Theme"/> changes; the window must be rebuilt to pick up the new resources.</summary>
+    public event Action? ThemeChanged;
 
     public ObservableCollection<DeviceView> Devices { get; } = [];
 
@@ -52,6 +59,10 @@ public sealed class OverlayViewModel : ObservableObject
     public ICommand ToggleSettingsCommand { get; }
 
     public ICommand ToggleLockCommand { get; }
+
+    public ICommand UseMikuThemeCommand { get; }
+
+    public ICommand UseTetoThemeCommand { get; }
 
     public ICommand RefreshCommand { get; }
 
@@ -84,6 +95,27 @@ public sealed class OverlayViewModel : ObservableObject
         get => _overlayScale;
         set => SetPreference(ref _overlayScale, Math.Clamp(value, AppSettings.MinOverlayScale, AppSettings.MaxOverlayScale));
     }
+
+    public AppTheme Theme
+    {
+        get => _theme;
+        set
+        {
+            if (!Enum.IsDefined(value) || !SetField(ref _theme, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(IsMikuTheme));
+            OnPropertyChanged(nameof(IsTetoTheme));
+            PreferencesChanged?.Invoke();
+            ThemeChanged?.Invoke();
+        }
+    }
+
+    public bool IsMikuTheme => Theme == AppTheme.Miku;
+
+    public bool IsTetoTheme => Theme == AppTheme.Teto;
 
     /// <summary>Star twinkle on the slim bar.</summary>
     public bool IsAnimationEnabled
@@ -124,7 +156,7 @@ public sealed class OverlayViewModel : ObservableObject
     }
 
     public AppSettings ToSettings(double? left, double? top) =>
-        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale, IsAnimationEnabled);
+        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale, IsAnimationEnabled, Theme);
 
     private void SetPreference<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
     {

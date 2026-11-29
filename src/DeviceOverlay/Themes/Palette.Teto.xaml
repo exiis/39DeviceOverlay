@@ -1,0 +1,52 @@
+<!-- Teto theme: from the "Teto Version (v2)" design sheet. Online/danger/disabled chosen to stay distinguishable from the pink accent. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Palette -->
+    <Color x:Key="Color.Panel">#2A0F20</Color>
+    <Color x:Key="Color.Card">#3B1530</Color>
+    <Color x:Key="Color.Hover">#4A1E3B</Color>
+    <Color x:Key="Color.Border">#8C3A62</Color>
+    <Color x:Key="Color.Accent">#FF6B9F</Color>
+    <Color x:Key="Color.RingTrack">#5A3146</Color>
+    <Color x:Key="Color.Text">#FFEAF4</Color>
+    <Color x:Key="Color.TextMuted">#D7A9BC</Color>
+    <Color x:Key="Color.Online">#FF9EC4</Color>
+    <Color x:Key="Color.Warn">#FFD166</Color>
+    <Color x:Key="Color.Danger">#FF5A4E</Color>
+    <Color x:Key="Color.Disabled">#7A5A6B</Color>
+
+    <SolidColorBrush x:Key="Brush.Card" Color="#3B1530" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="#4A1E3B" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#8C3A62" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#FF6B9F" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#33FF6B9F" />
+    <SolidColorBrush x:Key="Brush.RingTrack" Color="#5A3146" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#FFEAF4" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#D7A9BC" />
+    <SolidColorBrush x:Key="Brush.Online" Color="#FF9EC4" />
+    <SolidColorBrush x:Key="Brush.Warn" Color="#FFD166" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#FF5A4E" />
+    <SolidColorBrush x:Key="Brush.Disabled" Color="#7A5A6B" />
+
+    <!-- Glassy surface, slightly translucent, lighter toward the bottom but always darker than Brush.Card so rows stay visible -->
+    <LinearGradientBrush x:Key="Brush.Surface" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#F22A0F20" />
+        <GradientStop Offset="1" Color="#F2331228" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.SurfaceBorder" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#CCFF6B9F" />
+        <GradientStop Offset="0.45" Color="#808C3A62" />
+        <GradientStop Offset="1" Color="#B3FF6B9F" />
+    </LinearGradientBrush>
+
+    <DropShadowEffect x:Key="Effect.Glow" Color="#FF6B9F" BlurRadius="22" ShadowDepth="0" Opacity="0.4" />
+
+    <!-- Character art and stars -->
+    <BitmapImage x:Key="Image.CharBar" UriSource="/Assets/Images/Teto/char_bar.png" />
+    <BitmapImage x:Key="Image.CharPanel" UriSource="/Assets/Images/Teto/char_panel.png" />
+    <BitmapImage x:Key="Image.Star1" UriSource="/Assets/Images/Teto/fx_star_1.png" />
+    <BitmapImage x:Key="Image.Star2" UriSource="/Assets/Images/Teto/fx_star_5.png" />
+    <BitmapImage x:Key="Image.Star3" UriSource="/Assets/Images/Teto/fx_star_3.png" />
+    <BitmapImage x:Key="Image.Star4" UriSource="/Assets/Images/Teto/fx_star_6.png" />
+</ResourceDictionary>

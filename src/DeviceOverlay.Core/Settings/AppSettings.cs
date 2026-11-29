@@ -5,6 +5,7 @@ namespace DeviceOverlay.Core.Settings;
 /// <param name="SoundVolume">Button click volume, 0 (mute) to 1.</param>
 /// <param name="OverlayScale">Size of the whole overlay, 1 = design size.</param>
 /// <param name="IsAnimationEnabled">Decorative motion (star twinkle) on or off.</param>
+/// <param name="Theme">Character art and palette.</param>
 public sealed record AppSettings(
     double? Left = null,
     double? Top = null,
@@ -13,7 +14,8 @@ public sealed record AppSettings(
     bool IsLocked = false,
     double SoundVolume = AppSettings.DefaultSoundVolume,
     double OverlayScale = AppSettings.DefaultOverlayScale,
-    bool IsAnimationEnabled = true)
+    bool IsAnimationEnabled = true,
+    AppTheme Theme = AppTheme.Miku)
 {
     public const double MinBarOpacity = 0.2;
     public const double MaxBarOpacity = 1.0;
@@ -40,6 +42,7 @@ public sealed record AppSettings(
             BarOpacity = ClampOrDefault(BarOpacity, MinBarOpacity, MaxBarOpacity, DefaultBarOpacity),
             SoundVolume = ClampOrDefault(SoundVolume, MinSoundVolume, MaxSoundVolume, DefaultSoundVolume),
             OverlayScale = ClampOrDefault(OverlayScale, MinOverlayScale, MaxOverlayScale, DefaultOverlayScale),
+            Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.Miku,
         };
     }
 

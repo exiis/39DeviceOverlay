@@ -18,16 +18,21 @@ public partial class OverlayWindow : Window
 
     private readonly OverlayViewModel _vm;
     private readonly Point? _savedPosition;
+    private readonly double? _rightEdge;
+    private readonly double? _top;
     private readonly DispatcherTimer _lockHoleTimer = new() { Interval = LockHolePollInterval };
     private bool _positioned;
     private bool? _isClickThrough;
 
-    public OverlayWindow(OverlayViewModel vm, double? left, double? top)
+    /// <param name="rightEdge">If set (with <paramref name="top"/>), place the window so its right edge lands here; used when rebuilding for a theme change.</param>
+    public OverlayWindow(OverlayViewModel vm, double? left, double? top, double? rightEdge = null)
     {
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
         _savedPosition = left is { } l && top is { } t ? new Point(l, t) : null;
+        _rightEdge = rightEdge;
+        _top = top;
 
         _vm.PropertyChanged += OnViewModelPropertyChanged;
         SizeChanged += OnSizeChanged;
@@ -129,7 +134,12 @@ public partial class OverlayWindow : Window
     private void PlaceInitially()
     {
         var area = SystemParameters.WorkArea;
-        if (_savedPosition is { } saved)
+        if (_rightEdge is { } right && _top is { } top)
+        {
+            Left = right - ActualWidth;
+            Top = top;
+        }
+        else if (_savedPosition is { } saved)
         {
             Left = saved.X;
             Top = saved.Y;

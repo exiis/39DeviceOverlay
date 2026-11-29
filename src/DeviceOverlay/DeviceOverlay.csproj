@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\Images\*.png" />
+    <Resource Include="Assets\Images\**\*.png" />
     <Resource Include="Assets\Fonts\*.otf" />
     <Resource Include="Assets\app.ico" />
     <!-- MediaPlayer needs a file on disk, so sounds ship next to the exe. -->

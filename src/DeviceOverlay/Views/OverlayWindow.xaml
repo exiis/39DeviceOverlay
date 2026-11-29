@@ -32,16 +32,16 @@
 
                 <!-- Sleeping character with stars -->
                 <Grid Width="136" Height="78" VerticalAlignment="Bottom" ClipToBounds="False">
-                    <Image Source="/Assets/Images/char_bar.png" Height="64" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                    <Image Source="{StaticResource Image.CharBar}" Height="64" VerticalAlignment="Bottom" HorizontalAlignment="Center"
                            Margin="0,0,0,6" RenderOptions.BitmapScalingMode="HighQuality" />
                     <!-- Staggered delays/periods so the stars twinkle out of sync -->
-                    <controls:TwinkleImage Source="/Assets/Images/fx_star_1.png" Width="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,12,0,0"
+                    <controls:TwinkleImage Source="{StaticResource Image.Star1}" Width="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,12,0,0"
                                            IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0" Period="0:0:2.6" />
-                    <controls:TwinkleImage Source="/Assets/Images/fx_star_3.png" Width="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,4,0,0"
+                    <controls:TwinkleImage Source="{StaticResource Image.Star2}" Width="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,4,0,0"
                                            IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0.9" Period="0:0:2.0" />
-                    <controls:TwinkleImage Source="/Assets/Images/fx_star_2.png" Width="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0"
+                    <controls:TwinkleImage Source="{StaticResource Image.Star3}" Width="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0"
                                            IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:1.6" Period="0:0:3.1" />
-                    <controls:TwinkleImage Source="/Assets/Images/fx_star_4.png" Width="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,4,0"
+                    <controls:TwinkleImage Source="{StaticResource Image.Star4}" Width="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,4,0"
                                            IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0.4" Period="0:0:2.3" />
                 </Grid>
 
@@ -144,7 +144,7 @@
                             <GradientStop Offset="1" Color="Transparent" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
-                    <Image Source="/Assets/Images/char_panel.png" Stretch="UniformToFill"
+                    <Image Source="{StaticResource Image.CharPanel}" Stretch="UniformToFill"
                            VerticalAlignment="Top" HorizontalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality">
                         <Image.OpacityMask>
@@ -249,6 +249,20 @@
                     <Border CornerRadius="{StaticResource Radius.Row}" Background="{StaticResource Brush.Card}" Padding="18,16" Margin="0,4,0,0"
                             Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="84" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="테마" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <!-- Tag = is this option selected (see SegmentButton style) -->
+                                <Button Grid.Column="1" Content="미쿠" Style="{StaticResource SegmentButton}"
+                                        Command="{Binding UseMikuThemeCommand}" Tag="{Binding IsMikuTheme}" />
+                                <Button Grid.Column="3" Content="테토" Style="{StaticResource SegmentButton}"
+                                        Command="{Binding UseTetoThemeCommand}" Tag="{Binding IsTetoTheme}" />
+                            </Grid>
                             <Grid>
                                 <TextBlock Text="슬림바 투명도" FontSize="14" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding BarOpacity, Converter={StaticResource Percent}}" HorizontalAlignment="Right"

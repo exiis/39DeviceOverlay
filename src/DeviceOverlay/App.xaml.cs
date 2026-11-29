@@ -70,18 +70,11 @@ public partial class App : Application
 
         new ClickSoundService(_logger, () => _vm.SoundVolume).AttachToAllButtons();
 
-        _window = new OverlayWindow(_vm, loaded.Settings.Left, loaded.Settings.Top);
-        _window.PositionChanged += ScheduleSave;
+        ApplyTheme(_vm.Theme);
+        _tray = new TrayIconService(_vm, () => _window?.IsVisible == true, ToggleOverlay, Shutdown);
+        ShowNewWindow(loaded.Settings.Left, loaded.Settings.Top, rightEdge: null);
         _vm.PreferencesChanged += ScheduleSave;
-        _window.Show();
-
-        _tray = new TrayIconService(_vm, () => _window.IsVisible, ToggleOverlay, Shutdown);
-        _hotkey = new HotkeyService(_window, ToggleOverlay);
-        if (_hotkey.Register() is { } hotkeyError)
-        {
-            _logger.Error(hotkeyError);
-            _tray.ShowNotice("단축키 등록 실패", hotkeyError);
-        }
+        _vm.ThemeChanged += () => Dispatcher.BeginInvoke(RebuildForTheme);
 
         _clientRun = _client.RunAsync(_shutdown.Token);
         _clientRun.ContinueWith(
@@ -113,6 +106,58 @@ public partial class App : Application
         _shutdown.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Puts the theme's palette first in the app resources and reloads the dictionaries that reference it.</summary>
+    private void ApplyTheme(AppTheme theme)
+    {
+        string[] sources =
+        [
+            $"Themes/Palette.{theme}.xaml",
+            "Themes/Tokens.xaml",
+            "Themes/Icons.xaml",
+            "Themes/Controls.xaml",
+        ];
+
+        // Fresh instances: styles resolved StaticResource brushes when first loaded, so reusing them would keep old colors.
+        var merged = Resources.MergedDictionaries;
+        merged.Clear();
+        foreach (var source in sources)
+        {
+            merged.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/{source}", UriKind.Absolute) });
+        }
+    }
+
+    private void ShowNewWindow(double? left, double? top, double? rightEdge)
+    {
+        _window = new OverlayWindow(_vm, left, top, rightEdge);
+        _window.PositionChanged += ScheduleSave;
+        _window.Show();
+
+        _hotkey = new HotkeyService(_window, ToggleOverlay);
+        if (_hotkey.Register() is { } hotkeyError)
+        {
+            _logger.Error(hotkeyError);
+            _tray?.ShowNotice("단축키 등록 실패", hotkeyError);
+        }
+    }
+
+    /// <summary>Theme changed: reload resources and swap in a new window at the same spot (right edge kept).</summary>
+    private void RebuildForTheme()
+    {
+        if (_window is not { } old)
+        {
+            return;
+        }
+
+        var (top, rightEdge) = (old.Top, old.Left + old.ActualWidth);
+        _hotkey?.Dispose();
+        old.PositionChanged -= ScheduleSave;
+        old.Close();
+
+        ApplyTheme(_vm.Theme);
+        ShowNewWindow(left: null, top, rightEdge);
+        _logger.Info($"Theme switched to {_vm.Theme}");
     }
 
     private void ToggleOverlay()

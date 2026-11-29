@@ -20,6 +20,8 @@ internal sealed class TrayIconService : IDisposable
     private readonly Forms.ToolStripMenuItem _scaleItem;
     private readonly Forms.ToolStripMenuItem _lockItem;
     private readonly Forms.ToolStripMenuItem _animationItem;
+    private readonly Forms.ToolStripMenuItem _mikuItem;
+    private readonly Forms.ToolStripMenuItem _tetoItem;
     private readonly Forms.ToolStripMenuItem _autoStartItem;
 
     public TrayIconService(OverlayViewModel vm, Func<bool> isOverlayVisible, Action toggleOverlay, Action exit)
@@ -35,6 +37,10 @@ internal sealed class TrayIconService : IDisposable
 
         _lockItem = new Forms.ToolStripMenuItem("위치 잠금 (클릭 통과)", null, (_, _) => _vm.IsLocked = !_vm.IsLocked);
         _animationItem = new Forms.ToolStripMenuItem("애니메이션", null, (_, _) => _vm.IsAnimationEnabled = !_vm.IsAnimationEnabled);
+        _mikuItem = new Forms.ToolStripMenuItem("미쿠", null, (_, _) => _vm.Theme = Core.Settings.AppTheme.Miku);
+        _tetoItem = new Forms.ToolStripMenuItem("테토", null, (_, _) => _vm.Theme = Core.Settings.AppTheme.Teto);
+        var themeItem = new Forms.ToolStripMenuItem("테마");
+        themeItem.DropDownItems.AddRange([_mikuItem, _tetoItem]);
         _autoStartItem = new Forms.ToolStripMenuItem("Windows 시작 시 실행", null, (_, _) => _vm.IsAutoStart = !_vm.IsAutoStart);
 
         var menu = new Forms.ContextMenuStrip();
@@ -43,6 +49,7 @@ internal sealed class TrayIconService : IDisposable
             _showItem,
             _panelItem,
             new Forms.ToolStripSeparator(),
+            themeItem,
             _opacityItem,
             _scaleItem,
             _animationItem,
@@ -116,6 +123,8 @@ internal sealed class TrayIconService : IDisposable
         _panelItem.Text = _vm.IsPanelExpanded ? "상세 패널 닫기" : "상세 패널 열기";
         _lockItem.Checked = _vm.IsLocked;
         _animationItem.Checked = _vm.IsAnimationEnabled;
+        _mikuItem.Checked = _vm.IsMikuTheme;
+        _tetoItem.Checked = _vm.IsTetoTheme;
         _autoStartItem.Checked = _vm.IsAutoStart;
         RefreshPresetMenu(_opacityItem, "슬림바 투명도", _vm.BarOpacity);
         RefreshPresetMenu(_scaleItem, "오버레이 크기", _vm.OverlayScale);

@@ -13,6 +13,7 @@ public sealed class SettingsStore(string filePath)
         PropertyNameCaseInsensitive = true,
         WriteIndented = true,
         NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
     };
 
     public string FilePath { get; } = filePath;
