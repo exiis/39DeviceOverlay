@@ -1,0 +1,171 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using DeviceOverlay.Interop;
+using DeviceOverlay.Services;
+using DeviceOverlay.ViewModels;
+
+namespace DeviceOverlay.Views;
+
+public partial class OverlayWindow : Window
+{
+    /// <summary>Gap between the visible bar and the screen edge on first run. The window's own 28px margin adds to it.</summary>
+    private const double DefaultEdgeGap = 0;
+
+    private static readonly TimeSpan LockHolePollInterval = TimeSpan.FromMilliseconds(50);
+
+    private readonly OverlayViewModel _vm;
+    private readonly Point? _savedPosition;
+    private readonly DispatcherTimer _lockHoleTimer = new() { Interval = LockHolePollInterval };
+    private bool _positioned;
+    private bool? _isClickThrough;
+
+    public OverlayWindow(OverlayViewModel vm, double? left, double? top)
+    {
+        InitializeComponent();
+        _vm = vm;
+        DataContext = vm;
+        _savedPosition = left is { } l && top is { } t ? new Point(l, t) : null;
+
+        _vm.PropertyChanged += OnViewModelPropertyChanged;
+        SizeChanged += OnSizeChanged;
+        Loaded += (_, _) => PlaceInitially();
+    }
+
+    /// <summary>Raised after the user drags the overlay somewhere new.</summary>
+    public event Action? PositionChanged;
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        WindowStyles.MakeOverlay(this);
+        _lockHoleTimer.Tick += (_, _) => UpdateLockHole();
+        ApplyLock();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _lockHoleTimer.Stop();
+        _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        base.OnClosed(e);
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OverlayViewModel.IsLocked))
+        {
+            ApplyLock();
+        }
+    }
+
+    /// <summary>
+    /// Win32 click-through is all-or-nothing per window. While locked we poll the cursor and lift
+    /// click-through only while it is over the lock button, so that one button can still unlock.
+    /// </summary>
+    private void ApplyLock()
+    {
+        if (_vm.IsLocked)
+        {
+            SetClickThrough(true);
+            _lockHoleTimer.Start();
+        }
+        else
+        {
+            _lockHoleTimer.Stop();
+            SetClickThrough(false);
+        }
+    }
+
+    private void UpdateLockHole()
+    {
+        if (!IsVisible || !LockButton.IsVisible || !NativeMethods.GetCursorPos(out var cursor))
+        {
+            return;
+        }
+
+        // PointToScreen returns physical pixels, the same space as GetCursorPos.
+        var topLeft = LockButton.PointToScreen(new Point(0, 0));
+        var bottomRight = LockButton.PointToScreen(new Point(LockButton.ActualWidth, LockButton.ActualHeight));
+        var overLock = cursor.X >= topLeft.X && cursor.X < bottomRight.X && cursor.Y >= topLeft.Y && cursor.Y < bottomRight.Y;
+        SetClickThrough(!overLock);
+    }
+
+    private void SetClickThrough(bool enabled)
+    {
+        if (_isClickThrough == enabled)
+        {
+            return;
+        }
+
+        WindowStyles.SetClickThrough(this, enabled);
+        _isClickThrough = enabled;
+    }
+
+    private void OnDragHandleMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var before = new Point(Left, Top);
+        DragMove();
+        ClampToWorkArea();
+        if (before != new Point(Left, Top))
+        {
+            PositionChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Clip the panel's content (the character image) to the panel's rounded corners.</summary>
+    private void OnPanelContentSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var radius = ((CornerRadius)FindResource("Radius.Panel")).TopLeft - 1.5;
+        PanelContent.Clip = new RectangleGeometry(new Rect(e.NewSize), radius, radius);
+    }
+
+    private void PlaceInitially()
+    {
+        var area = SystemParameters.WorkArea;
+        if (_savedPosition is { } saved)
+        {
+            Left = saved.X;
+            Top = saved.Y;
+        }
+        else
+        {
+            Left = area.Right - ActualWidth - DefaultEdgeGap;
+            Top = area.Top + DefaultEdgeGap;
+        }
+
+        _positioned = true;
+        ClampToWorkArea();
+    }
+
+    /// <summary>Content grows/shrinks (panel toggled, device added): keep the right edge where it was.</summary>
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!_positioned || !e.WidthChanged)
+        {
+            return;
+        }
+
+        Left += e.PreviousSize.Width - e.NewSize.Width;
+        ClampToWorkArea();
+    }
+
+    /// <summary>Keeps the visible part (inside the 28px glow margin) on the virtual screen.</summary>
+    private void ClampToWorkArea()
+    {
+        var glowMargin = 28 * _vm.OverlayScale;
+        var minLeft = SystemParameters.VirtualScreenLeft - glowMargin;
+        var minTop = SystemParameters.VirtualScreenTop - glowMargin;
+        var maxLeft = SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - ActualWidth + glowMargin;
+        var maxTop = SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - ActualHeight + glowMargin;
+
+        Left = Math.Clamp(Left, minLeft, Math.Max(minLeft, maxLeft));
+        Top = Math.Clamp(Top, minTop, Math.Max(minTop, maxTop));
+    }
+}

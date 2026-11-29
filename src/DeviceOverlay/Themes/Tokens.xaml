@@ -1,0 +1,67 @@
+<!-- Design tokens from the asset sheet ("네온 테크 UI 에셋 시트"). Accent and hover were sampled from the image
+     because the sheet's own labels were missing/garbled. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Palette -->
+    <Color x:Key="Color.Panel">#0D2742</Color>
+    <Color x:Key="Color.Card">#143656</Color>
+    <Color x:Key="Color.Hover">#1B4668</Color>
+    <Color x:Key="Color.Border">#2B618C</Color>
+    <Color x:Key="Color.Accent">#55EDD6</Color>
+    <Color x:Key="Color.RingTrack">#2B415E</Color>
+    <Color x:Key="Color.Text">#EAF6FF</Color>
+    <Color x:Key="Color.TextMuted">#9DB3C7</Color>
+    <Color x:Key="Color.Online">#4FE3A1</Color>
+    <Color x:Key="Color.Warn">#FFD166</Color>
+    <Color x:Key="Color.Danger">#FF666B</Color>
+    <Color x:Key="Color.Disabled">#6B7F95</Color>
+
+    <SolidColorBrush x:Key="Brush.Card" Color="{StaticResource Color.Card}" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="{StaticResource Color.Hover}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.RingTrack" Color="{StaticResource Color.RingTrack}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.TextMuted}" />
+    <SolidColorBrush x:Key="Brush.Online" Color="{StaticResource Color.Online}" />
+    <SolidColorBrush x:Key="Brush.Warn" Color="{StaticResource Color.Warn}" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+    <SolidColorBrush x:Key="Brush.Disabled" Color="{StaticResource Color.Disabled}" />
+
+    <!-- Glassy surface: panel navy, slightly translucent, lighter toward the bottom -->
+    <LinearGradientBrush x:Key="Brush.Surface" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#F20D2742" />
+        <GradientStop Offset="1" Color="#F2143656" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.SurfaceBorder" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#CC55EDD6" />
+        <GradientStop Offset="0.45" Color="#802B618C" />
+        <GradientStop Offset="1" Color="#B355EDD6" />
+    </LinearGradientBrush>
+
+    <DropShadowEffect x:Key="Effect.Glow" Color="{StaticResource Color.Accent}" BlurRadius="22" ShadowDepth="0" Opacity="0.35" />
+    <DropShadowEffect x:Key="Effect.Soft" Color="#000814" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.45" />
+
+    <!-- Metrics (px) -->
+    <CornerRadius x:Key="Radius.Panel">20</CornerRadius>
+    <CornerRadius x:Key="Radius.Row">18</CornerRadius>
+    <sys:Double x:Key="Size.RowHeight">64</sys:Double>
+    <sys:Double x:Key="Size.Ring">52</sys:Double>
+    <sys:Double x:Key="Size.RingThickness">6</sys:Double>
+    <sys:Double x:Key="Size.Icon">24</sys:Double>
+    <sys:Double x:Key="Size.BarHeight">84</sys:Double>
+    <sys:Double x:Key="Size.PanelWidth">600</sys:Double>
+    <sys:Double x:Key="Size.PanelArt">300</sys:Double>
+    <GridLength x:Key="Size.RowIconColumn">44</GridLength>
+    <GridLength x:Key="Size.RowValueColumn">92</GridLength>
+    <Thickness x:Key="Pad.Panel">24</Thickness>
+
+    <!-- Typography: Pretendard (SIL OFL), bundled -->
+    <FontFamily x:Key="Font.Main">pack://application:,,,/Assets/Fonts/#Pretendard</FontFamily>
+    <sys:Double x:Key="Text.Title">24</sys:Double>
+    <sys:Double x:Key="Text.Item">16</sys:Double>
+    <sys:Double x:Key="Text.Caption">13</sys:Double>
+    <sys:Double x:Key="Text.Ring">12</sys:Double>
+</ResourceDictionary>

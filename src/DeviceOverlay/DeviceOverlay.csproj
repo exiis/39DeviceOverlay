@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (System.Windows.Forms.NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Required by source-generated [LibraryImport] P/Invoke stubs. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WFO0003 is a WinForms-app hint; this is a WPF app, which reads DPI awareness from app.manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyName>DeviceOverlay</AssemblyName>
+    <Product>Device Overlay</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms implicit usings clash with WPF types (Application, Brush, ...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeviceOverlay.Core\DeviceOverlay.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Images\*.png" />
+    <Resource Include="Assets\Fonts\*.otf" />
+    <Resource Include="Assets\app.ico" />
+    <!-- MediaPlayer needs a file on disk, so sounds ship next to the exe. -->
+    <Content Include="Assets\Sounds\*.mp3" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

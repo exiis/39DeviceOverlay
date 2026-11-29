@@ -1,0 +1,17 @@
+<!-- Generated from lucide-static 1.83.0 (ISC License, https://lucide.dev). 24x24 grid, render as stroke. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Geometry x:Key="Icon.Mouse">M 12.0 2.0 H 12.0 A 7.0 7.0 0 0 1 19.0 9.0 V 15.0 A 7.0 7.0 0 0 1 12.0 22.0 H 12.0 A 7.0 7.0 0 0 1 5.0 15.0 V 9.0 A 7.0 7.0 0 0 1 12.0 2.0 Z M 12 6 v 4</Geometry>
+    <Geometry x:Key="Icon.Headset">M 3 11 h 3 a 2 2 0 0 1 2 2 v 3 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 v -5 Z m 0 0 a 9 9 0 1 1 18 0 m 0 0 v 5 a 2 2 0 0 1 -2 2 h -1 a 2 2 0 0 1 -2 -2 v -3 a 2 2 0 0 1 2 -2 h 3 Z M 21 16 v 2 a 4 4 0 0 1 -4 4 h -5</Geometry>
+    <Geometry x:Key="Icon.Keyboard">M 10 8 h .01 M 12 12 h .01 M 14 8 h .01 M 16 12 h .01 M 18 8 h .01 M 6 8 h .01 M 7 16 h 10 M 8 12 h .01 M 4.0 4.0 H 20.0 A 2.0 2.0 0 0 1 22.0 6.0 V 18.0 A 2.0 2.0 0 0 1 20.0 20.0 H 4.0 A 2.0 2.0 0 0 1 2.0 18.0 V 6.0 A 2.0 2.0 0 0 1 4.0 4.0 Z</Geometry>
+    <Geometry x:Key="Icon.Gamepad">M 6.0 11.0 L 10.0 11.0 M 8.0 9.0 L 8.0 13.0 M 15.0 12.0 L 15.01 12.0 M 18.0 10.0 L 18.01 10.0 M 17.32 5 H 6.68 a 4 4 0 0 0 -3.978 3.59 c -.006 .052 -.01 .101 -.017 .152 C 2.604 9.416 2 14.456 2 16 a 3 3 0 0 0 3 3 c 1 0 1.5 -.5 2 -1 l 1.414 -1.414 A 2 2 0 0 1 9.828 16 h 4.344 a 2 2 0 0 1 1.414 .586 L 17 18 c .5 .5 1 1 2 1 a 3 3 0 0 0 3 -3 c 0 -1.545 -.604 -6.584 -.685 -7.258 -.007 -.05 -.011 -.1 -.017 -.151 A 4 4 0 0 0 17.32 5 z</Geometry>
+    <Geometry x:Key="Icon.Bolt">M 15.914 4 a 1.5 1.5 0 0 0 -2.474 -1.561 l -9 9 A 1.5 1.5 0 0 0 5.5 14 h 4.002 a .5 .5 0 0 1 .471 .666 L 8.086 20 a 1.5 1.5 0 0 0 2.475 1.56 l 9 -9 A 1.5 1.5 0 0 0 18.5 10 h -3.997 a .5 .5 0 0 1 -.472 -.667 z</Geometry>
+    <Geometry x:Key="Icon.Refresh">M 3 12 a 9 9 0 0 1 9 -9 9.75 9.75 0 0 1 6.74 2.74 L 21 8 M 21 3 v 5 h -5 M 21 12 a 9 9 0 0 1 -9 9 9.75 9.75 0 0 1 -6.74 -2.74 L 3 16 M 8 16 H 3 v 5</Geometry>
+    <Geometry x:Key="Icon.Settings">M 9.671 4.136 a 2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1 -2.33 4.033 2.34 2.34 0 0 0 -3.319 1.915 2.34 2.34 0 0 1 -4.659 0 2.34 2.34 0 0 0 -3.32 -1.915 2.34 2.34 0 0 1 -2.33 -4.033 2.34 2.34 0 0 0 0 -3.831 A 2.34 2.34 0 0 1 6.35 6.051 a 2.34 2.34 0 0 0 3.319 -1.915 M 9.0 12.0 A 3.0 3.0 0 1 0 15.0 12.0 A 3.0 3.0 0 1 0 9.0 12.0 Z</Geometry>
+    <Geometry x:Key="Icon.ChevronDown">m 6 9 6 6 6 -6</Geometry>
+    <Geometry x:Key="Icon.ChevronUp">m 18 15 -6 -6 -6 6</Geometry>
+    <Geometry x:Key="Icon.Close">M 18 6 6 18 m 6 6 12 12</Geometry>
+    <Geometry x:Key="Icon.Lock">M 5.0 11.0 H 19.0 A 2.0 2.0 0 0 1 21.0 13.0 V 20.0 A 2.0 2.0 0 0 1 19.0 22.0 H 5.0 A 2.0 2.0 0 0 1 3.0 20.0 V 13.0 A 2.0 2.0 0 0 1 5.0 11.0 Z M 7 11 V 7 a 5 5 0 0 1 10 0 v 4</Geometry>
+    <Geometry x:Key="Icon.Battery">M 22 14 L 22 10 M 4.0 6.0 H 16.0 A 2.0 2.0 0 0 1 18.0 8.0 V 16.0 A 2.0 2.0 0 0 1 16.0 18.0 H 4.0 A 2.0 2.0 0 0 1 2.0 16.0 V 8.0 A 2.0 2.0 0 0 1 4.0 6.0 Z</Geometry>
+    <Geometry x:Key="Icon.LockOpen">M 5.0 11.0 H 19.0 A 2.0 2.0 0 0 1 21.0 13.0 V 20.0 A 2.0 2.0 0 0 1 19.0 22.0 H 5.0 A 2.0 2.0 0 0 1 3.0 20.0 V 13.0 A 2.0 2.0 0 0 1 5.0 11.0 Z M 7 11 V 7 a 5 5 0 0 1 9.9 -1</Geometry>
+</ResourceDictionary>
