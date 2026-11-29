@@ -19,6 +19,7 @@ internal sealed class TrayIconService : IDisposable
     private readonly Forms.ToolStripMenuItem _opacityItem;
     private readonly Forms.ToolStripMenuItem _scaleItem;
     private readonly Forms.ToolStripMenuItem _lockItem;
+    private readonly Forms.ToolStripMenuItem _animationItem;
     private readonly Forms.ToolStripMenuItem _autoStartItem;
 
     public TrayIconService(OverlayViewModel vm, Func<bool> isOverlayVisible, Action toggleOverlay, Action exit)
@@ -33,6 +34,7 @@ internal sealed class TrayIconService : IDisposable
         _scaleItem = BuildPresetMenu("오버레이 크기", ScalePresets, value => _vm.OverlayScale = value);
 
         _lockItem = new Forms.ToolStripMenuItem("위치 잠금 (클릭 통과)", null, (_, _) => _vm.IsLocked = !_vm.IsLocked);
+        _animationItem = new Forms.ToolStripMenuItem("애니메이션", null, (_, _) => _vm.IsAnimationEnabled = !_vm.IsAnimationEnabled);
         _autoStartItem = new Forms.ToolStripMenuItem("Windows 시작 시 실행", null, (_, _) => _vm.IsAutoStart = !_vm.IsAutoStart);
 
         var menu = new Forms.ContextMenuStrip();
@@ -43,6 +45,7 @@ internal sealed class TrayIconService : IDisposable
             new Forms.ToolStripSeparator(),
             _opacityItem,
             _scaleItem,
+            _animationItem,
             _lockItem,
             _autoStartItem,
             new Forms.ToolStripSeparator(),
@@ -112,6 +115,7 @@ internal sealed class TrayIconService : IDisposable
         _showItem.Text = _isOverlayVisible() ? "오버레이 숨기기" : "오버레이 보이기";
         _panelItem.Text = _vm.IsPanelExpanded ? "상세 패널 닫기" : "상세 패널 열기";
         _lockItem.Checked = _vm.IsLocked;
+        _animationItem.Checked = _vm.IsAnimationEnabled;
         _autoStartItem.Checked = _vm.IsAutoStart;
         RefreshPresetMenu(_opacityItem, "슬림바 투명도", _vm.BarOpacity);
         RefreshPresetMenu(_scaleItem, "오버레이 크기", _vm.OverlayScale);

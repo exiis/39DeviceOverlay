@@ -4,6 +4,7 @@ namespace DeviceOverlay.Core.Settings;
 /// <remarks>Constructor defaults matter: System.Text.Json uses them for fields missing from an older file.</remarks>
 /// <param name="SoundVolume">Button click volume, 0 (mute) to 1.</param>
 /// <param name="OverlayScale">Size of the whole overlay, 1 = design size.</param>
+/// <param name="IsAnimationEnabled">Decorative motion (star twinkle) on or off.</param>
 public sealed record AppSettings(
     double? Left = null,
     double? Top = null,
@@ -11,7 +12,8 @@ public sealed record AppSettings(
     bool IsPanelExpanded = false,
     bool IsLocked = false,
     double SoundVolume = AppSettings.DefaultSoundVolume,
-    double OverlayScale = AppSettings.DefaultOverlayScale)
+    double OverlayScale = AppSettings.DefaultOverlayScale,
+    bool IsAnimationEnabled = true)
 {
     public const double MinBarOpacity = 0.2;
     public const double MaxBarOpacity = 1.0;

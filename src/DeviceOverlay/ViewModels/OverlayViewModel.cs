@@ -16,6 +16,7 @@ public sealed class OverlayViewModel : ObservableObject
     private double _barOpacity;
     private double _soundVolume;
     private double _overlayScale;
+    private bool _isAnimationEnabled;
     private bool _isPanelExpanded;
     private bool _isLocked;
     private bool _isAutoStart;
@@ -30,6 +31,7 @@ public sealed class OverlayViewModel : ObservableObject
         _barOpacity = settings.BarOpacity;
         _soundVolume = settings.SoundVolume;
         _overlayScale = settings.OverlayScale;
+        _isAnimationEnabled = settings.IsAnimationEnabled;
         _isPanelExpanded = settings.IsPanelExpanded;
         _isLocked = settings.IsLocked;
         _isAutoStart = isAutoStart;
@@ -83,6 +85,13 @@ public sealed class OverlayViewModel : ObservableObject
         set => SetPreference(ref _overlayScale, Math.Clamp(value, AppSettings.MinOverlayScale, AppSettings.MaxOverlayScale));
     }
 
+    /// <summary>Star twinkle on the slim bar.</summary>
+    public bool IsAnimationEnabled
+    {
+        get => _isAnimationEnabled;
+        set => SetPreference(ref _isAnimationEnabled, value);
+    }
+
     public bool IsPanelExpanded
     {
         get => _isPanelExpanded;
@@ -115,7 +124,7 @@ public sealed class OverlayViewModel : ObservableObject
     }
 
     public AppSettings ToSettings(double? left, double? top) =>
-        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale);
+        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale, IsAnimationEnabled);
 
     private void SetPreference<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
     {

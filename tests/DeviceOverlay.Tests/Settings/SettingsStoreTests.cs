@@ -29,7 +29,7 @@ public sealed class SettingsStoreTests : IDisposable
     public void SaveThenLoad_RoundTripsAllFields()
     {
         var store = new SettingsStore(SettingsPath);
-        var saved = new AppSettings(Left: 120.5, Top: 40, BarOpacity: 0.55, IsPanelExpanded: true, IsLocked: true, SoundVolume: 0.3, OverlayScale: 1.25);
+        var saved = new AppSettings(Left: 120.5, Top: 40, BarOpacity: 0.55, IsPanelExpanded: true, IsLocked: true, SoundVolume: 0.3, OverlayScale: 1.25, IsAnimationEnabled: false);
 
         store.Save(saved);
 
@@ -94,10 +94,20 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Default_UsesFullSizeAndAudibleClick()
+    public void Default_UsesFullSizeAudibleClickAndAnimation()
     {
         Assert.Equal(1.0, AppSettings.Default.OverlayScale);
         Assert.InRange(AppSettings.Default.SoundVolume, 0.01, 1.0);
+        Assert.True(AppSettings.Default.IsAnimationEnabled);
+    }
+
+    [Fact]
+    public void Load_KeepsAnimationOn_ForFilesFromBeforeTheSettingExisted()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(SettingsPath, """{"barOpacity": 0.5}""");
+
+        Assert.True(new SettingsStore(SettingsPath).Load().Settings.IsAnimationEnabled);
     }
 
     [Theory]

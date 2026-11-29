@@ -34,10 +34,15 @@
                 <Grid Width="136" Height="78" VerticalAlignment="Bottom" ClipToBounds="False">
                     <Image Source="/Assets/Images/char_bar.png" Height="64" VerticalAlignment="Bottom" HorizontalAlignment="Center"
                            Margin="0,0,0,6" RenderOptions.BitmapScalingMode="HighQuality" />
-                    <Image Source="/Assets/Images/fx_star_1.png" Width="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,12,0,0" />
-                    <Image Source="/Assets/Images/fx_star_3.png" Width="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,4,0,0" />
-                    <Image Source="/Assets/Images/fx_star_2.png" Width="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0" />
-                    <Image Source="/Assets/Images/fx_star_4.png" Width="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,4,0" />
+                    <!-- Staggered delays/periods so the stars twinkle out of sync -->
+                    <controls:TwinkleImage Source="/Assets/Images/fx_star_1.png" Width="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,12,0,0"
+                                           IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0" Period="0:0:2.6" />
+                    <controls:TwinkleImage Source="/Assets/Images/fx_star_3.png" Width="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,4,0,0"
+                                           IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0.9" Period="0:0:2.0" />
+                    <controls:TwinkleImage Source="/Assets/Images/fx_star_2.png" Width="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0"
+                                           IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:1.6" Period="0:0:3.1" />
+                    <controls:TwinkleImage Source="/Assets/Images/fx_star_4.png" Width="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,4,0"
+                                           IsTwinkling="{Binding IsAnimationEnabled}" Delay="0:0:0.4" Period="0:0:2.3" />
                 </Grid>
 
                 <Rectangle Width="2" Height="46" RadiusX="1" RadiusY="1" Fill="{StaticResource Brush.Accent}" Margin="8,0,10,0" Opacity="0.85" />
@@ -282,6 +287,9 @@
                                     SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05"
                                     Value="{Binding SoundVolume, Mode=TwoWay}" />
 
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsAnimationEnabled, Mode=TwoWay}" Margin="0,0,0,12">
+                                <TextBlock Text="애니메이션 (별 반짝임)" FontSize="14" />
+                            </CheckBox>
                             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsLocked, Mode=TwoWay}" Margin="0,0,0,4">
                                 <TextBlock Text="위치 잠금 (클릭 통과)" FontSize="14" />
                             </CheckBox>
