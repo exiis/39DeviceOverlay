@@ -25,7 +25,13 @@ public sealed class OverlayViewModel : ObservableObject
 
     /// <param name="refresh">Asks the device source to re-read G Hub.</param>
     /// <param name="setAutoStart">Applies the Windows startup setting; returns the state actually in effect.</param>
-    public OverlayViewModel(AppSettings settings, bool isAutoStart, Func<Task> refresh, Func<bool, bool> setAutoStart)
+    /// <param name="setDefaultAudioOutput">Makes a playback device the Windows default; returns false if that failed.</param>
+    public OverlayViewModel(
+        AppSettings settings,
+        bool isAutoStart,
+        Func<Task> refresh,
+        Func<bool, bool> setAutoStart,
+        Func<string, bool> setDefaultAudioOutput)
     {
         _refresh = refresh;
         _setAutoStart = setAutoStart;
@@ -37,6 +43,8 @@ public sealed class OverlayViewModel : ObservableObject
         _isPanelExpanded = settings.IsPanelExpanded;
         _isLocked = settings.IsLocked;
         _isAutoStart = isAutoStart;
+        Audio = new AudioSwitcherViewModel(settings.IsAudioSwitcherVisible, settings.ExcludedAudioOutputs, setDefaultAudioOutput);
+        Audio.PreferencesChanged += () => PreferencesChanged?.Invoke();
 
         TogglePanelCommand = new RelayCommand(() => IsPanelExpanded = !IsPanelExpanded);
         ToggleSettingsCommand = new RelayCommand(() => IsSettingsOpen = !IsSettingsOpen);
@@ -46,13 +54,15 @@ public sealed class OverlayViewModel : ObservableObject
         RefreshCommand = new RelayCommand(() => _ = _refresh());
     }
 
-    /// <summary>Raised when a persisted preference changes (opacity, volume, size, panel, lock).</summary>
+    /// <summary>Raised when a persisted preference changes (opacity, volume, size, panel, lock, audio button).</summary>
     public event Action? PreferencesChanged;
 
     /// <summary>Raised after <see cref="Theme"/> changes; the window must be rebuilt to pick up the new resources.</summary>
     public event Action? ThemeChanged;
 
     public ObservableCollection<DeviceView> Devices { get; } = [];
+
+    public AudioSwitcherViewModel Audio { get; }
 
     public ICommand TogglePanelCommand { get; }
 
@@ -156,7 +166,8 @@ public sealed class OverlayViewModel : ObservableObject
     }
 
     public AppSettings ToSettings(double? left, double? top) =>
-        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale, IsAnimationEnabled, Theme);
+        new(left, top, BarOpacity, IsPanelExpanded, IsLocked, SoundVolume, OverlayScale, IsAnimationEnabled, Theme,
+            Audio.IsVisible, Audio.ExcludedIds);
 
     private void SetPreference<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
     {

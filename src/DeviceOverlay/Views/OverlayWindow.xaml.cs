@@ -68,6 +68,7 @@ public partial class OverlayWindow : Window
     /// <summary>
     /// Win32 click-through is all-or-nothing per window. While locked we poll the cursor and lift
     /// click-through only while it is over the lock button, so that one button can still unlock.
+    /// Everything else, the audio chip included, ignores the mouse while locked.
     /// </summary>
     private void ApplyLock()
     {
@@ -85,16 +86,27 @@ public partial class OverlayWindow : Window
 
     private void UpdateLockHole()
     {
-        if (!IsVisible || !LockButton.IsVisible || !NativeMethods.GetCursorPos(out var cursor))
+        if (!IsVisible || !NativeMethods.GetCursorPos(out var cursor))
         {
             return;
         }
 
-        // PointToScreen returns physical pixels, the same space as GetCursorPos.
-        var topLeft = LockButton.PointToScreen(new Point(0, 0));
-        var bottomRight = LockButton.PointToScreen(new Point(LockButton.ActualWidth, LockButton.ActualHeight));
-        var overLock = cursor.X >= topLeft.X && cursor.X < bottomRight.X && cursor.Y >= topLeft.Y && cursor.Y < bottomRight.Y;
-        SetClickThrough(!overLock);
+        var point = new Point(cursor.X, cursor.Y);
+        SetClickThrough(!IsUnder(LockButton, point));
+    }
+
+    /// <summary>PointToScreen returns physical pixels, the same space as GetCursorPos.</summary>
+    private static bool IsUnder(FrameworkElement element, Point screenPoint)
+    {
+        if (!element.IsVisible)
+        {
+            return false;
+        }
+
+        var topLeft = element.PointToScreen(new Point(0, 0));
+        var bottomRight = element.PointToScreen(new Point(element.ActualWidth, element.ActualHeight));
+        return screenPoint.X >= topLeft.X && screenPoint.X < bottomRight.X
+            && screenPoint.Y >= topLeft.Y && screenPoint.Y < bottomRight.Y;
     }
 
     private void SetClickThrough(bool enabled)

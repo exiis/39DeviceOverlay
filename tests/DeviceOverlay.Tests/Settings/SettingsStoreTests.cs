@@ -171,4 +171,39 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(AppSettings.MaxBarOpacity, settings.BarOpacity);
         Assert.True(settings.IsLocked);
     }
+
+    [Fact]
+    public void SaveThenLoad_RoundTripsAudioSwitcherSettings()
+    {
+        var store = new SettingsStore(SettingsPath);
+        store.Save(AppSettings.Default with { IsAudioSwitcherVisible = false, ExcludedAudioOutputs = ["id-b", "id-c"] });
+
+        var loaded = store.Load().Settings;
+
+        Assert.False(loaded.IsAudioSwitcherVisible);
+        Assert.Equal(["id-b", "id-c"], loaded.ExcludedAudioOutputs);
+    }
+
+    [Fact]
+    public void Default_ShowsAudioSwitcher_AndExcludesNothing()
+    {
+        Assert.True(AppSettings.Default.IsAudioSwitcherVisible);
+        Assert.Null(AppSettings.Default.ExcludedAudioOutputs);
+    }
+
+    [Fact]
+    public void Normalize_DropsBlankAndDuplicateExcludedOutputs()
+    {
+        var normalized = (AppSettings.Default with { ExcludedAudioOutputs = ["id-a", " ", "id-a", "id-b"] }).Normalize();
+
+        Assert.Equal(["id-a", "id-b"], normalized.ExcludedAudioOutputs);
+    }
+
+    [Fact]
+    public void Normalize_TurnsEmptyExcludedListIntoNull()
+    {
+        var normalized = (AppSettings.Default with { ExcludedAudioOutputs = [] }).Normalize();
+
+        Assert.Null(normalized.ExcludedAudioOutputs);
+    }
 }

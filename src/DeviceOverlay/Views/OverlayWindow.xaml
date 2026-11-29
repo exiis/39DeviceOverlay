@@ -22,6 +22,9 @@
             <ScaleTransform ScaleX="{Binding OverlayScale}" ScaleY="{Binding OverlayScale}" />
         </StackPanel.LayoutTransform>
 
+        <!-- Bar and its device chip share a column so the chip lines up with the bar, not the wider panel. -->
+        <StackPanel HorizontalAlignment="Right">
+
         <!-- ───────────── Slim bar ───────────── -->
         <Border x:Name="Bar" HorizontalAlignment="Right"
                 Height="{StaticResource Size.BarHeight}" CornerRadius="42"
@@ -123,6 +126,32 @@
                 </Button>
             </StackPanel>
         </Border>
+
+        <!-- ───────────── Playback device chip: click = next device (see AudioSwitcherViewModel) ───────────── -->
+        <Button x:Name="AudioButton" Style="{StaticResource ChipButton}" HorizontalAlignment="Left" Margin="30,8,0,0"
+                DataContext="{Binding Audio}" Command="{Binding CycleCommand}" ToolTip="{Binding ButtonToolTip}"
+                Opacity="{Binding DataContext.BarOpacity, RelativeSource={RelativeSource AncestorType=Window}}"
+                Visibility="{Binding ShowsButton, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <Path Width="16" Height="16" StrokeThickness="2" Stroke="{StaticResource Brush.Accent}">
+                    <Path.Style>
+                        <Style TargetType="Path" BasedOn="{StaticResource IconPath}">
+                            <Setter Property="Data" Value="{StaticResource Icon.Speaker}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Current.IsHeadphones}" Value="True">
+                                    <Setter Property="Data" Value="{StaticResource Icon.Headphones}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                </Path>
+                <TextBlock Text="{Binding Current.ShortName}" Margin="8,0,10,0" MaxWidth="170" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Swap}" Width="14" Height="14" StrokeThickness="2"
+                      Stroke="{StaticResource Brush.TextMuted}" />
+            </StackPanel>
+        </Button>
+        </StackPanel>
 
         <!-- ───────────── Detail panel ───────────── -->
         <Border x:Name="Panel" Width="{StaticResource Size.PanelWidth}" MinHeight="{StaticResource Size.PanelArt}" Margin="0,14,0,0" HorizontalAlignment="Right"
@@ -309,6 +338,52 @@
                             </CheckBox>
                             <TextBlock Text="잠그면 마우스가 오버레이를 통과해요. 슬림바의 자물쇠 버튼이나 트레이 메뉴로 해제할 수 있어요." Style="{StaticResource Caption}"
                                        TextWrapping="Wrap" Margin="0,0,48,12" />
+                            <!-- Playback devices: which ones the chip under the bar cycles through -->
+                            <Rectangle Height="1" Fill="{StaticResource Brush.Border}" Margin="0,2,0,14" Opacity="0.6" />
+                            <TextBlock Text="사운드 출력 장치" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Audio.IsVisible, Mode=TwoWay}" Margin="0,0,0,10">
+                                <TextBlock Text="슬림바 아래 전환 버튼" FontSize="14" />
+                            </CheckBox>
+                            <ItemsControl ItemsSource="{Binding Audio.Outputs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:AudioOutputView}">
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsIncluded, Mode=TwoWay}" Margin="0,0,0,8"
+                                                  ToolTip="{Binding Name}">
+                                            <Grid Margin="0,0,10,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="OutputIcon" Style="{StaticResource IconPath}" Width="18" Height="18" HorizontalAlignment="Left"
+                                                      Data="{StaticResource Icon.Speaker}" Stroke="{StaticResource Brush.TextMuted}" />
+                                                <StackPanel Grid.Column="1">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding ShortName}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="190" />
+                                                        <Border x:Name="CurrentTag" CornerRadius="8" Background="{StaticResource Brush.AccentSoft}" Padding="6,1" Margin="8,0,0,0"
+                                                                VerticalAlignment="Center" Visibility="Collapsed">
+                                                            <TextBlock Text="사용 중" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.Accent}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </CheckBox>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsHeadphones}" Value="True">
+                                                <Setter TargetName="OutputIcon" Property="Data" Value="{StaticResource Icon.Headphones}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter TargetName="OutputIcon" Property="Stroke" Value="{StaticResource Brush.Accent}" />
+                                                <Setter TargetName="CurrentTag" Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,48,14"
+                                       Text="켠 장치끼리 버튼을 누를 때마다 순서대로 바뀌어요. 통화용 장치도 같이 바뀌어요." />
+                            <Rectangle Height="1" Fill="{StaticResource Brush.Border}" Margin="0,0,0,14" Opacity="0.6" />
+
                             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsAutoStart, Mode=TwoWay}" Margin="0,0,0,12">
                                 <TextBlock Text="Windows 시작 시 실행" FontSize="14" />
                             </CheckBox>

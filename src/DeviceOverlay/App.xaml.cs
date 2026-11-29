@@ -10,7 +10,7 @@ using DeviceOverlay.Views;
 
 namespace DeviceOverlay;
 
-/// <summary>Composition root: wires G Hub → view model → window, tray, hotkey and settings.</summary>
+/// <summary>Composition root: wires G Hub and Windows audio → view model → window, tray, hotkey and settings.</summary>
 public partial class App : Application
 {
     private const string MutexName = @"Local\DeviceOverlay.SingleInstance";
@@ -34,6 +34,7 @@ public partial class App : Application
     private OverlayWindow? _window;
     private TrayIconService? _tray;
     private HotkeyService? _hotkey;
+    private AudioOutputService? _audio;
     private DispatcherTimer? _saveTimer;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -63,7 +64,10 @@ public partial class App : Application
         _source = new GHubDeviceSource(_client, TimeProvider.System, LoadLastKnown());
         _client.Log += _logger.Info;
 
-        _vm = new OverlayViewModel(loaded.Settings, autoStart.IsEnabled(), () => _client.RequestRefreshAsync(), autoStart.Set);
+        _audio = new AudioOutputService(_logger);
+        _vm = new OverlayViewModel(loaded.Settings, autoStart.IsEnabled(), () => _client.RequestRefreshAsync(), autoStart.Set, _audio.SetDefault);
+        _audio.Changed += () => _vm.Audio.Apply(_audio.Read());
+        _vm.Audio.Apply(_audio.Read());
         _source.SnapshotChanged += snapshot => Dispatcher.BeginInvoke(() => _vm.Apply(snapshot, DateTimeOffset.Now));
         _vm.Apply(_source.Snapshot, DateTimeOffset.Now);
         StartMinuteTimer();
@@ -99,6 +103,7 @@ public partial class App : Application
                 WaitQuietly(_client?.DisposeAsync().AsTask());
             });
             RunExitStep("release hotkey", () => _hotkey?.Dispose());
+            RunExitStep("stop audio notifications", () => _audio?.Dispose());
             RunExitStep("remove tray icon", () => _tray?.Dispose());
             _logger.Info("Exited");
         }
